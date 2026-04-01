@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>智联设备 - 用户中心</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "PingFang SC", "Helvetica Neue", Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url('https://github.com/sinnlego/-g/blob/8422cd710b14d3dae47a0312c40179e7f1baf0ac/Screenshot_20260328_183611.jpg?raw=true');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 登录容器 */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .card {
+            background: rgba(43, 43, 47, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 30px 26px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+        }
+
+        /* 用户主界面 */
+        .dashboard {
+            display: none;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dashboard-header {
+            background: rgba(43, 43, 47, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: #d4a554;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1e1e1e;
+        }
+
+        .user-details h3 {
+            color: #fff;
+            font-size: 18px;
+        }
+
+        .user-details p {
+            color: #d4a554;
+            font-size: 14px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #d4a554, #e6b866);
+            padding: 15px 25px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .balance-card .label {
+            font-size: 12px;
+            color: #1e1e1e;
+            opacity: 0.8;
+        }
+
+        .balance-card .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1e1e1e;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* 聊天区域 */
+        .chat-section {
+            background: rgba(43, 43, 47, 0.95);
+            backdrop-filter: blur(2px);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #d4a554;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            color: #1e1e1e;
+            font-size: 18px;
+        }
+
+        .chat-header span {
+            font-size: 12px;
+            color: #1e1e1e;
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #1e1e22;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message.user {
+            background: #d4a554;
+            color: #1e1e1e;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.admin {
+            background: #3a6ea5;
+            color: #fff;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.system {
+            background: rgba(212,165,84,0.2);
+            color: #d4a554;
+            align-self: center;
+            font-size: 12px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .message-name {
+            font-size: 11px;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .message-time {
+            font-size: 10px;
+            margin-top: 5px;
+            opacity: 0.6;
+            text-align: right;
+        }
+
+        .reply-badge {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 11px;
+            color: #ffd966;
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            gap: 10px;
+            background: #2b2b2f;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 12px 16px;
+            background: #3a3a40;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 25px;
+            color: #fff;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input-area button {
+            padding: 12px 24px;
+            background: #d4a554;
+            border: none;
+            border-radius: 25px;
+            color: #1e1e1e;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #aaa;
+            font-size: 18px;
+            font-weight: 600;
+            padding: 8px 0;
+            cursor: pointer;
+            transition: 0.2s;
+            border-radius: 8px;
+        }
+
+        .tab-btn.active {
+            color: #d4a554;
+            background: rgba(212,165,84,0.15);
+        }
+
+        .form-panel {
+            display: none;
+        }
+
+        .form-panel.active {
+            display: block;
+        }
+
+        .input-item {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .input-item input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(58, 58, 64, 0.9);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 40px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-item input:focus {
+            border-color: #d4a554;
+            box-shadow: 0 0 0 2px rgba(212,165,84,0.3);
+        }
+
+        .icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            opacity: 0.7;
+            color: #ccc;
+        }
+
+        .eye-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            opacity: 0.6;
+            cursor: pointer;
+        }
+
+        .code-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .code-btn {
+            padding: 0 18px;
+            background: #d4a554;
+            border: none;
+            border-radius: 40px;
+            color: #1e1e1e;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .code-btn:disabled {
+            background: #7a6844;
+            cursor: not-allowed;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(95deg, #f0c888, #e6b866);
+            border: none;
+            border-radius: 40px;
+            color: #1e1e1e;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .forgot-link {
+            text-align: right;
+            margin-top: 12px;
+        }
+
+        .forgot-link a {
+            color: #d4a554;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .tip {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 12px;
+            padding: 6px;
+            border-radius: 30px;
+            background: rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .message {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 登录注册界面 -->
+<div id="loginView" class="login-container">
+    <div class="auth-container">
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('login')">登录</button>
+                <button class="tab-btn" onclick="switchTab('register')">注册</button>
+            </div>
+
+            <div id="loginPanel" class="form-panel active">
+                <div class="input-item">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                    </svg>
+                    <input type="text" id="loginAccount" placeholder="账号或手机号" autocomplete="off">
+                </div>
+                <div class="input-item">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/>
+                    </svg>
+                    <input type="password" id="loginPwd" placeholder="密码">
+                    <svg class="eye-icon" viewBox="0 0 24 24" fill="currentColor" onclick="togglePwd('loginPwd')">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5z"/>
+                    </svg>
+                </div>
+                <div class="forgot-link">
+                    <a onclick="showForgotModal()">忘记密码？</a>
+                </div>
+                <button class="action-btn" onclick="handleLogin()">登 录</button>
+                <div class="tip" id="loginTip"></div>
+            </div>
+
+            <div id="registerPanel" class="form-panel">
+                <div class="input-item">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                    </svg>
+                    <input type="text" id="regPhone" placeholder="手机号" autocomplete="off">
+                </div>
+                <div class="input-item code-row">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+                    </svg>
+                    <input type="text" id="regSmsCode" placeholder="验证码">
+                    <button class="code-btn" id="regCodeBtn" onclick="sendRegisterSms()">获取验证码</button>
+                </div>
+                <div class="input-item">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20 8h-2.81c-.45-.78-1.07-1.45-1.82-1.96L17 4.41 15.59 3l-2.17 2.17C12.96 5.06 12.49 5 12 5s-.96.06-1.41.17L8.41 3 7 4.41l1.62 1.63C7.88 6.55 7.26 7.22 6.81 8H4v2h2.09c-.05.33-.09.66-.09 1v1H4v2h2v1c0 .34.04.67.09 1H4v2h2.81c1.04 1.79 2.97 3 5.19 3s4.15-1.21 5.19-3H20v-2h-2.09c.05-.33.09-.66.09-1v-1h2v-2h-2v-1c0-.34-.04-.67-.09-1H20V8z"/>
+                    </svg>
+                    <input type="text" id="regAccount" placeholder="账号 (8位以上数字)" autocomplete="off">
+                </div>
+                <div class="input-item">
+                    <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/>
+                    </svg>
+                    <input type="password" id="regPwd" placeholder="密码 (至少8位)">
+                    <svg class="eye-icon" viewBox="0 0 24 24" fill="currentColor" onclick="togglePwd('regPwd')">
+                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5z"/>
+                    </svg>
+                </div>
+                <button class="action-btn" onclick="handleRegister()">注 册</button>
+                <div class="tip" id="regTip"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 用户主界面 -->
+<div id="dashboardView" class="dashboard" style="display: none;">
+    <div class="dashboard-header">
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar">U</div>
+            <div class="user-details">
+                <h3 id="userName">用户</h3>
+                <p id="userPhone">手机号</p>
+            </div>
+        </div>
+        <div 班级="余额卡">
+            <div 班级="标签">账户余额</div>
+            <div 班级="金额" 身份标识="userbalance">¥0.00</div>
+        </div>
+        <按钮 班级="logout-btn" onClick="注销()">退出登录</按钮>
+    </div>
+
+    <div 班级="聊天区">
+        <div 班级="聊天标头">
+            <H3>💬 在线客服</H3>
+            <跨度>客服在线时间: 9:00-21:00</跨度>
+        </div>
+        <div 班级="聊天信息" 身份标识="chatMessages"></div>
+        <div 班级="聊天输入区">
+            <输入 类型="文本" 身份标识="chatInput" 占位符="输入消息..." OnKeyPress="handleChatKeyPress(事件)">
+            <按钮 onClick="SendMessage()">发送</按钮>
+        </div>
+    </div>
+</div>
+
+<脚本>
+//====================数据初始化====================
+让用户=JSON.解析(localStorage.getItem("iot_users")||"[]")；
+让消息=JSON.解析(localStorage.getItem("聊天信息(_M)")||"[]")；
+让smsCodes={}；
+让currentUser=null；
+    
+常量admin_SECRET="SB_secRET_yaoC5KrU30Wv68k1oWzYHA_sI-IUuX-"；
+CONST SMS_API_URL="https://svr.yefiot.com/yefiot/v1/sendMSM/"；
+    
+// 初始化数据库
+功能initDatabase(){
+如果 (用户.长度===0) {
+用户=[
+                {
+身份标识: 1,
+账户："admin888"，
+密码："admin888"，
+电话："13800000000"，
+isAdmin：正确，
+平衡：0，
+createdAt：新的日期().toISOString()
+                }
+            ];
+saveUsers()；
+        }
+如果 (消息.长度===0) {
+消息=[];
+saveMessages()；
+        }
+    }
+    
+功能saveusers(){
+localStorage.setItem("iot_users"，JSON。使字符串化(用户))；
+    }
+    
+功能saveMessages(){
+localStorage.setItem("聊天信息(_M)"，JSON。使字符串化(消息))；
+    }
+    
+    //真实发送短信
+    异步 功能 sendRealSms(电话, 代码) {
+        尝试 {
+            Const 响应=等候 取来(SMS_API_URL, {
+                方法: "POST",
+                页眉: {
+                    "内容类型": "应用程序/json",
+                    "主机": "svr.yefiot.com",
+                    "Referer": "https://servicewechat.com/wx14b3464e2eefb938/82/page-frame.html"
+                },
+                身体: JSON.使字符串化({
+                    "暴民": 电话,
+                    "消息_信息": 代码.toString(),
+                    "msm_type": 0,
+                    "sign_appid": "wx14b3464e2eefb938"
+                })
+            });
+            Const 结果=等候 响应.文本();
+            控制台.日志("短信发送结果：", 结果);
+            return { success: true, msg: "验证码已发送" };
+        } catch (error) {
+            console.error("短信发送失败:", error);
+            return { success: false, msg: "短信发送失败，请重试" };
+        }
+    }
+    
+    // 发送验证码
+    async function sendSms(phone, type) {
+        if (!/^1[3-9]\d{9}$/.test(phone)) {
+            return { success: false, msg: "手机号格式错误" };
+        }
+        if (type === "register" && users.find(u => u.phone === phone)) {
+            return { success: false, msg: "手机号已注册" };
+        }
+        if (type === "forgot" && !users.find(u => u.phone === phone)) {
+            return { success: false, msg: "手机号未注册" };
+        }
+        
+        let code = Math.floor(100000 + Math.random() * 900000).toString();
+        smsCodes[phone] = { code, expire: Date.now() + 5 * 60 * 1000 };
+        
+        // 发送真实短信
+        const result = await sendRealSms(phone, code);
+        if (result.success) {
+            console.log(`验证码 ${code} 已发送至 ${phone}`);
+        }
+        return result;
+    }
+    
+    async function sendRegisterSms() {
+        let phone = document.getElementById("regPhone").value.trim();
+        let tip = document.getElementById("regTip");
+        let result = await sendSms(phone, "register");
+        tip.innerText = result.msg;
+        tip.style.color = result.success ? "#b9f6ca" : "#ffaeae";
+        if (result.success) startCountdown("regCodeBtn");
+    }
+    
+    function startCountdown(btnId) {
+        let btn = document.getElementById(btnId);
+        let seconds = 60;
+        btn.disabled = true;
+        let timer = setInterval(() => {
+            seconds--;
+            if (seconds <= 0) {
+                clearInterval(timer);
+                btn.disabled = false;
+                btn.innerText = "获取验证码";
+            } else {
+                btn.innerText = seconds + "秒后重发";
+            }
+        }, 1000);
+    }
+    
+    // 注册
+    async function handleRegister() {
+        let phone = document.getElementById("regPhone").value.trim();
+        let smsCode = document.getElementById("regSmsCode").value.trim();
+        let account = document.getElementById("regAccount").value.trim();
+        let pwd = document.getElementById("regPwd").value.trim();
+        let tip = document.getElementById("regTip");
+        
+        if (!phone || !smsCode || !account || !pwd) {
+            tip.innerText = "请填写完整信息";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (!/^\d{8,}$/.test(account)) {
+            tip.innerText = "账号必须为8位以上数字";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (pwd.length < 8) {
+            tip.innerText = "密码至少8位";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (!smsCodes[phone] || smsCodes[phone].code !== smsCode || Date.now() > smsCodes[phone].expire) {
+            tip.innerText = "验证码错误或已过期";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (users.find(u => u.account === account)) {
+            tip.innerText = "账号已存在";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (users.find(u => u.phone === phone)) {
+            tip.innerText = "手机号已注册";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        
+        let newId = users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 2;
+        users.push({
+            id: newId,
+            account: account,
+            password: pwd,
+            phone: phone,
+            isAdmin: false,
+            balance: 0,
+            createdAt: new Date().toISOString()
+        });
+        saveUsers();
+        tip.innerText = "✅ 注册成功，请登录";
+        tip.style.color = "#b9f6ca";
+        setTimeout(() => switchTab("login"), 1500);
+    }
+    
+    // 登录
+    function handleLogin() {
+        let account = document.getElementById("loginAccount").value.trim();
+        let pwd = document.getElementById("loginPwd").value.trim();
+        let tip = document.getElementById("loginTip");
+        
+        if (!account || !pwd) {
+            tip.innerText = "请输入账号和密码";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        let user = users.find(u => (u.account === account || u.phone === account) && u.password === pwd);
+        if (!user) {
+            tip.innerText = "账号或密码错误";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        currentUser = user;
+        showDashboard();
+    }
+    
+    // 显示用户主界面
+    function showDashboard() {
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashboardView").style.display = "block";
+        
+        document.getElementById("userName").innerText = currentUser.account;
+        document.getElementById("userPhone").innerText = currentUser.phone;
+        document.getElementById("userAvatar").innerText = currentUser.account.charAt(0).toUpperCase();
+        updateBalanceDisplay();
+        renderMessages();
+    }
+    
+    function updateBalanceDisplay() {
+        document.getElementById("userBalance").innerText = `¥${currentUser.balance.toFixed(2)}`;
+    }
+    
+    // 退出登录
+    function logout() {
+        currentUser = null;
+        document.getElementById("loginView").style.display = "flex";
+        document.getElementById("dashboardView").style.display = "none";
+        document.getElementById("loginAccount").value = "";
+        document.getElementById("loginPwd").value = "";
+    }
+    
+    // 渲染聊天消息
+    function renderMessages() {
+        let container = document.getElementById("chatMessages");
+        if (!container) return;
+        container.innerHTML = "";
+        
+        let userMessages = messages.filter(m => m.userId === currentUser.id || m.targetUserId === currentUser.id || m.type === "system");
+        let recentMessages = userMessages.slice(-50);
+        
+        recentMessages.forEach(msg => {
+            let div = document.createElement("div");
+            div.className = `message ${msg.type}`;
+            
+            let nameHtml = "";
+            if (msg.type === "user") {
+                nameHtml = `<div class="message-name">${msg.sender}</div>`;
+            } else if (msg.type === "admin") {
+                nameHtml = `<div class="message-name">👨‍💼 客服</div>`;
+            } else {
+                nameHtml = `<div class="message-name">🤖 系统</div>`;
+            }
+            
+            let time = new Date(msg.time).toLocaleTimeString();
+            let replyHtml = msg.reply ? `<div class="reply-badge">👨‍💼 客服回复: ${msg.reply.content}<br><span>${new Date(msg.reply.time).toLocaleTimeString()}</span></div>` : "";
+            
+            div.innerHTML = `
+                ${nameHtml}
+                <div>${escapeHtml(msg.content)}</div>
+                <div class="message-time">${time}</div>
+                ${replyHtml}
+            `;
+            container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    // 发送消息
+    function sendMessage() {
+        let input = document.getElementById("chatInput");
+        let content = input.value.trim();
+        if (!content) return;
+        
+        let message = {
+            id: Date.now(),
+            sender: currentUser.account,
+            type: "user",
+            content: content,
+            time: Date.now(),
+            userId: currentUser.id,
+            userName: currentUser.account
+        };
+        messages.push(message);
+        saveMessages();
+        renderMessages();
+        input.value = "";
+    }
+    
+    function handleChatKeyPress(event) {
+        if (event.key === "Enter") sendMessage();
+    }
+    
+    function escapeHtml(text) {
+        let div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // 忘记密码
+    function showForgotModal() {
+        let modal = document.getElementById("forgotModal");
+        if (!modal) createForgotModal();
+        else document.getElementById("forgotModal").style.display = "flex";
+    }
+    
+    function createForgotModal() {
+        let modalHtml = `
+        <div id="forgotModal" style="display:flex; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); justify-content:center; align-items:center; z-index:2000;">
+            <div style="background:#2b2b2f; max-width:340px; width:90%; border-radius:28px; padding:24px;">
+                <h3 style="color:#d4a554;">找回密码</h3>
+                <div class="input-item"><input type="text" id="forgotPhone" placeholder="注册手机号"></div>
+                <div class="input-item code-row"><input type="text" id="forgotCode" placeholder="验证码"><button class="code-btn" id="forgotCodeBtn" onclick="sendForgotSms()">获取验证码</button></div>
+                <div class="input-item"><input type="password" id="newPwd" placeholder="新密码 (至少8位)"></div>
+                <button class="action-btn" onclick="resetPassword()">重置密码</button>
+                <div class="tip" id="forgotTip"></div>
+                <div style="text-align:center; margin-top:16px;"><a onclick="closeForgotModal()" style="color:#aaa; cursor:pointer;">关闭</a></div>
+            </div>
+        </div>`;
+        document.body.insertAdjacentHTML("beforeend", modalHtml);
+    }
+    
+    function closeForgotModal() {
+        let modal = document.getElementById("forgotModal");
+        if (modal) modal.style.display = "none";
+    }
+    
+    async function sendForgotSms() {
+        let phone = document.getElementById("forgotPhone").value.trim();
+        let tip = document.getElementById("forgotTip");
+        let result = await sendSms(phone, "forgot");
+        tip.innerText = result.msg;
+        tip.style.color = result.success ? "#b9f6ca" : "#ffaeae";
+        if (result.success) startCountdown("forgotCodeBtn");
+    }
+    
+    function resetPassword() {
+        let phone = document.getElementById("forgotPhone").value.trim();
+        let code = document.getElementById("forgotCode").value.trim();
+        let newPwd = document.getElementById("newPwd").value.trim();
+        let tip = document.getElementById("forgotTip");
+        
+        if (!phone || !code || !newPwd) {
+            tip.innerText = "请填写完整";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (newPwd.length < 8) {
+            tip.innerText = "密码至少8位";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        if (!smsCodes[phone] || smsCodes[phone].code !== code || Date.now() > smsCodes[phone].expire) {
+            tip.innerText = "验证码错误或已过期";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        let user = users.find(u => u.phone === phone);
+        if (!user) {
+            tip.innerText = "手机号未注册";
+            tip.style.color = "#ffaeae";
+            return;
+        }
+        user.password = newPwd;
+        saveUsers();
+        tip.innerText = "✅ 密码重置成功，请登录";
+        tip.style.color = "#b9f6ca";
+        setTimeout(() => closeForgotModal(), 1500);
+    }
+    
+    function switchTab(tab) {
+        document.querySelectorAll(".form-panel").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+        if (tab === "login") {
+            document.getElementById("loginPanel").classList.add("active");
+            document.querySelector(".tab-btn").classList.add("active");
+        } else {
+            document.getElementById("registerPanel").classList.add("active");
+            document.querySelectorAll(".tab-btn")[1].classList.add("active");
+        }
+    }
+    
+    function togglePwd(inputId) {
+        let input = document.getElementById(inputId);
+        input.type = input.type === "password" ? "text" : "password";
+    }
+    
+    // 定期刷新消息和余额
+    setInterval(() => {
+        if (currentUser) {
+            let updatedUsers = JSON.parse(localStorage.getItem("iot_users") || "[]");
+            let updatedUser = updatedUsers.find(u => u.id === currentUser.id);
+            if (updatedUser) {
+                currentUser.balance = updatedUser.balance;
+                updateBalanceDisplay();
+            }
+            
+            let newMessages = JSON.parse(localStorage.getItem("chat_messages") || "[]");
+            if (JSON.stringify(newMessages) !== JSON.stringify(messages)) {
+                messages = newMessages;
+                renderMessages();
+            }
+        }
+    }, 2000);
+    
+    initDatabase();
+</script>
+</body>
+</html>
